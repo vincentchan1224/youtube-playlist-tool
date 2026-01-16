@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube 批量連結轉播放清單</title>
+    <style>
+        :root {
+            --primary-color: #ff0000;
+            --bg-color: #f9f9f9;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: monospace;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #result {
+            margin-top: 25px;
+            display: none;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .link-box {
+            background: #fff3f3;
+            padding: 15px;
+            border-radius: 6px;
+            word-break: break-all;
+            border: 1px dashed var(--primary-color);
+        }
+
+        a {
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>YouTube 連結轉播放清單</h1>
+        <p>請在下方貼入 YouTube 影片連結（每行一個）：</p>
+
+        <textarea id="linksInput"
+            placeholder="https://www.youtube.com/watch?v=xxxxxx&#10;https://youtu.be/yyyyyy"></textarea>
+
+        <button onclick="generatePlaylist()">立即生成播放清單連結</button>
+
+        <div id="result">
+            <strong>生成的臨時播放清單：</strong>
+            <p>點擊下方連結後，在 YouTube 頁面點擊「全部儲存」即可永久收藏。</p>
+            <div class="link-box">
+                <a id="playlistLink" href="#" target="_blank"></a>
+            </div>
+        </div>
+
+        <div class="footer">
+            由 Vincent's Word Game Project 提供支援
+        </div>
+    </div>
+
+    <script>
+        function extractVideoId(url) {
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length == 11) ? match[7] : null;
+        }
+
+        function generatePlaylist() {
+            const input = document.getElementById('linksInput').value;
+            const lines = input.split(/\r?\n/);
+            const ids = [];
+
+            lines.forEach(line => {
+                const id = extractVideoId(line.trim());
+                if (id) ids.push(id);
+            });
+
+            if (ids.length === 0) {
+                alert('請輸入有效的 YouTube 連結！');
+                return;
+            }
+
+            // YouTube 批量播放清單 API 格式
+            const baseUrl = "https://www.youtube.com/watch_videos?video_ids=";
+            const finalUrl = baseUrl + ids.join(',');
+
+            const resultDiv = document.getElementById('result');
+            const linkAnchor = document.getElementById('playlistLink');
+
+            linkAnchor.href = finalUrl;
+            linkAnchor.innerText = finalUrl;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+
+</body>
+
+</html>
